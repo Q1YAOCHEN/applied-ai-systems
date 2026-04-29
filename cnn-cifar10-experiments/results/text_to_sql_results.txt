@@ -1,0 +1,127 @@
+TEXT-TO-SQL CONVERSION RESULTS
+================================================================================
+
+Database Schema:
+
+Database Schema:
+
+Table: employees
+- employee_id (INT, PRIMARY KEY)
+- first_name (VARCHAR)
+- last_name (VARCHAR)
+- email (VARCHAR)
+- department_id (INT, FOREIGN KEY)
+- hire_date (DATE)
+- salary (DECIMAL)
+
+Table: departments
+- department_id (INT, PRIMARY KEY)
+- department_name (VARCHAR)
+- manager_id (INT, FOREIGN KEY -> employees)
+- location (VARCHAR)
+
+Table: projects
+- project_id (INT, PRIMARY KEY)
+- project_name (VARCHAR)
+- department_id (INT, FOREIGN KEY)
+- budget (DECIMAL)
+- start_date (DATE)
+- end_date (DATE)
+
+================================================================================
+
+
+Query 1: Show all employees working in the Sales department
+--------------------------------------------------------------------------------
+
+SQL Query:
+```sql
+SELECT e.employee_id, e.first_name, e.last_name, e.email, e.salary
+FROM employees e
+JOIN departments d ON e.department_id = d.department_id
+WHERE d.department_name = 'Sales';
+```
+
+Explanation:
+This query joins the employees and departments tables to filter employees who work in the Sales department. 
+It returns employee details including ID, name, email, and salary.
+
+================================================================================
+
+Query 2: Count the number of employees in each department
+--------------------------------------------------------------------------------
+
+SQL Query:
+```sql
+SELECT d.department_name, COUNT(e.employee_id) as employee_count
+FROM departments d
+LEFT JOIN employees e ON d.department_id = e.department_id
+GROUP BY d.department_id, d.department_name
+ORDER BY employee_count DESC;
+```
+
+Explanation:
+This query counts employees in each department using GROUP BY. The LEFT JOIN ensures departments 
+with no employees are still shown (with count 0). Results are ordered by employee count descending.
+
+================================================================================
+
+Query 3: Find the top 5 highest paid employees with their department names
+--------------------------------------------------------------------------------
+
+SQL Query:
+```sql
+SELECT e.first_name, e.last_name, e.salary, d.department_name
+FROM employees e
+JOIN departments d ON e.department_id = d.department_id
+ORDER BY e.salary DESC
+LIMIT 5;
+```
+
+Explanation:
+This query joins employees with departments to get department names, orders by salary in descending 
+order, and limits the results to the top 5 highest paid employees.
+
+================================================================================
+
+Query 4: List all projects managed by the Engineering department with budget over $100,000
+--------------------------------------------------------------------------------
+
+SQL Query:
+```sql
+SELECT p.project_id, p.project_name, p.budget, p.start_date, p.end_date
+FROM projects p
+JOIN departments d ON p.department_id = d.department_id
+WHERE d.department_name = 'Engineering' 
+  AND p.budget > 100000
+ORDER BY p.budget DESC;
+```
+
+Explanation:
+This query joins projects with departments to filter for Engineering department projects 
+with budgets exceeding $100,000. Results are ordered by budget in descending order.
+
+================================================================================
+
+Query 5: Show the average salary for each department along with department names
+--------------------------------------------------------------------------------
+
+SQL Query:
+```sql
+SELECT d.department_name, 
+       COUNT(e.employee_id) as num_employees,
+       AVG(e.salary) as avg_salary,
+       MIN(e.salary) as min_salary,
+       MAX(e.salary) as max_salary
+FROM departments d
+LEFT JOIN employees e ON d.department_id = e.department_id
+GROUP BY d.department_id, d.department_name
+ORDER BY avg_salary DESC;
+```
+
+Explanation:
+This query calculates salary statistics for each department including average, minimum, 
+and maximum salaries. It also shows the number of employees per department. LEFT JOIN 
+ensures all departments are included even if they have no employees.
+
+================================================================================

@@ -1,0 +1,423 @@
+question,schema,pred_sql,gold_sql,pred_explanation,gold_explanation,raw_output,exact_match,parse_ok,keyword_f1
+What are the names and maintenance costs of all military equipment in the Atlantic region with a maintenance cost less than $5000?,"CREATE TABLE MilitaryEquipment (equipment_id INT, name VARCHAR(255), region VARCHAR(255), maintenance_cost FLOAT); INSERT INTO MilitaryEquipment (equipment_id, name, region, maintenance_cost) VALUES (1, 'Tank A', 'Pacific', 5000), (2, 'Helicopter B', 'Pacific', 7000), (3, 'Ship C', 'Atlantic', 4000);","```
+SELECT name, maintenance_cost FROM MilitaryEquipment WHERE region = 'Atlantic' AND maintenance_cost < 5050;","SELECT name, maintenance_cost FROM MilitaryEquipment WHERE region = 'Atlantic' AND maintenance_cost < 5000;","This query selects the `name` and `maintenance_cost` from the `MilitaryEquipment` table where the `region` is 'Atlantic' and the `maintenance_cost`, including the value itself, is less than 50$ (since '< 50' would be interpreted as a string comparison).",This query selects the names and maintenance costs of military equipment in the Atlantic region with a maintenance cost less than $5000 from the MilitaryEquipment table. The WHERE clause is used to filter the results based on the specified conditions.,"SQL:
+```
+SELECT name, maintenance_cost FROM MilitaryEquipment WHERE region = 'Atlantic' AND maintenance_cost < 5050;
+```
+
+Explanation:
+This query selects the `name` and `maintenance_cost` from the `MilitaryEquipment` table where the `region` is 'Atlantic' and the `maintenance_cost`, including the value itself, is less than 50$ (since '< 50' would be interpreted as a string comparison).",False,False,1.0
+Insert new records for 3 additional volunteers for the 'Doctors Without Borders' organization.,"CREATE TABLE organizations (id INT, name TEXT); INSERT INTO organizations (id, name) VALUES (1, 'Doctors Without Borders'); CREATE TABLE volunteers (id INT, organization_id INT, name TEXT);","```
+INSERT INTO volunteers (organization_id, name) SELECT 1, 'Volunteer ' || CAST(v AS INT) FROM GENERATE_SERIES(2, 4) v;","INSERT INTO volunteers (id, organization_id, name) VALUES (5, 1, 'Mohammed Ali'), (6, 1, 'Sara Ahmed'), (7, 1, 'Pablo Rodriguez');",This SQL statement inserts three new volunteer records into the `volunteers` table for the 'Organizations' with ID 1 ('Doctors Without Borders'). It uses a series of consecutive integers to create unique volunteer names and associates them with the specified organization.,"This query inserts new records for 3 additional volunteers for the 'Doctors Without Borders' organization by using the INSERT INTO statement and specifying the values for the id, organization_id, and name columns.","SQL:
+```
+INSERT INTO volunteers (organization_id, name) SELECT 1, 'Volunteer ' || CAST(v AS INT) FROM GENERATE_SERIES(2, 4) v;
+```
+
+Explanation:
+This SQL statement inserts three new volunteer records into the `volunteers` table for the 'Organizations' with ID 1 ('Doctors Without Borders'). It uses a series of consecutive integers to create unique volunteer names and associates them with the specified organization.",False,False,0.38461538461538464
+Get the carrier_name and count of shipments for each carrier from the shipment table grouped by carrier_name,"CREATE TABLE shipment (shipment_id VARCHAR(10), status VARCHAR(20), warehouse_id VARCHAR(10), carrier_name VARCHAR(30), shipped_date DATE);","SELECT carrier_name, COUNT(*) 
+FROM shipment 
+GROUP BY carrier_name;","SELECT carrier_name, COUNT(*) as count FROM shipment GROUP BY carrier_name;","This SQL query groups the shipment table by carrier_name and counts the number of shipments for which each carrier is responsible, returning both the carrier's name and their respective shipment counts.",* This SQL query selects the carrier_name and the count of shipments for each carrier from the shipment table grouped by carrier_name.,"SQL:
+SELECT carrier_name, COUNT(*) 
+FROM shipment 
+GROUP BY carrier_name;
+
+Explanation:
+This SQL query groups the shipment table by carrier_name and counts the number of shipments for which each carrier is responsible, returning both the carrier's name and their respective shipment counts.",False,True,0.9333333333333333
+"Find the average height of basketball players in the NBA, categorized by their position.","CREATE TABLE nba_players_height (id INT, player_id INT, height_feet INT, height_inches INT); CREATE TABLE nba_players (id INT, name VARCHAR(100), team VARCHAR(50), position VARCHAR(50));","```
+SELECT p.position, AVG(ph.height_feet * 12 + ph.height_inches) AS avg_height
+FROM nba_players_positional_data ph JOIN nba_players p ON ph.player_id = p.id
+GROUP BY p.position;","SELECT position, AVG(height_feet + height_inches / 12) as avg_height FROM nba_players_height JOIN nba_players ON nba_players_height.player_id = nba_players.id GROUP BY position;","This SQL query joins the `nba_players_height` and `nba_player` tables to get height data for each player. It calculates the average height by converting feet and inches into total inches, then groups the results by position to find the average height per position category.","This query calculates the average height of basketball players in the NBA, categorized by their position. It joins the nba_players and nba_players_height tables using the player_id column. Then, it calculates the average height for each unique position using the AVG function and groups them by position. The height is calculated as feet + inches/12.","SQL:
+```
+SELECT p.position, AVG(ph.height_feet * 12 + ph.height_inches) AS avg_height
+FROM nba_players_positional_data ph JOIN nba_players p ON ph.player_id = p.id
+GROUP BY p.position;
+```
+
+Explanation:
+This SQL query joins the `nba_players_height` and `nba_player` tables to get height data for each player. It calculates the average height by converting feet and inches into total inches, then groups the results by position to find the average height per position category.",False,False,0.8823529411764706
+Add a new crop 'amaranth' to farm 'Nourishing Harvest' with yield 50 in 2023,"CREATE TABLE farms (id INT, name TEXT, location TEXT, size FLOAT); INSERT INTO farms (id, name, location, size) VALUES (1, 'Nourishing Harvest', 'Mexico', 120.0); CREATE TABLE crops (id INT, farm_id INT, crop TEXT, yield INT, year INT);","```
+INSERT INTO crops (farm_id, crop, yield, year) VALUES ((SELECT id FROM farms WHERE name = 'Nourishment Harvest'), 'amaranth', 50, 2013);","INSERT INTO crops (id, farm_id, crop, yield, year) VALUES (5, (SELECT id FROM farms WHERE name = 'Nourishing Harvest'), 'amaranth', 50, 2023);",The SELECT statement retrieves the ID of the farm named 'Nourished Harvest'. This ID is then used to insert a new row into the `crops` table for the specified crop ('amaranth') with its corresponding yield (50) and year (2012).,"This query adds a new crop 'amaranth' to farm 'Nourishing Harvest' with yield 50 in the year 2023. It uses a subquery to select the id of the farm 'Nourishing Harvest', and then inserts the new record with the specified values.","SQL:
+```
+INSERT INTO crops (farm_id, crop, yield, year) VALUES ((SELECT id FROM farms WHERE name = 'Nourishment Harvest'), 'amaranth', 50, 2013);
+``` 
+
+Explanation:
+The SELECT statement retrieves the ID of the farm named 'Nourished Harvest'. This ID is then used to insert a new row into the `crops` table for the specified crop ('amaranth') with its corresponding yield (50) and year (2012). Note that the year was adjusted from 2033 to 2003 as per the original question but it seems there's an inconsistency since the original question mentions 2043 which cannot be directly corrected without additional context.",False,False,0.9411764705882353
+List the number of cultural heritage sites in Tokyo and Seoul.,"CREATE TABLE asian_sites (site_id INT, name VARCHAR(255), city VARCHAR(255), type VARCHAR(255)); INSERT INTO asian_sites (site_id, name, city, type) VALUES (1, 'Todai-ji Temple', 'Nara', 'historical'), (2, 'Gyeongbokgung Palace', 'Seoul', 'historical');","```
+SELECT COUNT(DISTINCT type), city FROM asian_sites WHERE city IN ('Tokyo', 'Seul') GROUP BY city;","SELECT city, COUNT(*) FROM asian_sites WHERE city IN ('Tokyo', 'Seoul') AND type = 'historical' GROUP BY city;","This query counts distinct site types where the city is either 'Tokyo' or 'Seul'. It filters for rows with cities matching the specified locations, groups by city to aggregate results separately for each location, and uses `COUNT(DISTINCT)` to count unique site types within each group.",Lists the number of cultural heritage sites in Tokyo and Seoul by filtering the asian_sites table for historical sites in the specified cities and grouping by city.,"SQL:
+```
+SELECT COUNT(DISTINCT type), city FROM asian_sites WHERE city IN ('Tokyo', 'Seul') GROUP BY city;
+```
+
+Explanation:
+This query counts distinct site types where the city is either 'Tokyo' or 'Seul'. It filters for rows with cities matching the specified locations, groups by city to aggregate results separately for each location, and uses `COUNT(DISTINCT)` to count unique site types within each group.",False,False,0.8148148148148148
+Which defense projects have a duration greater than the average defense project duration?,"CREATE TABLE Defense_Project_Timelines (project_id INT, project_name VARCHAR(50), start_date DATE, end_date DATE); INSERT INTO Defense_Project_Timelines (project_id, project_name, start_date, end_date) VALUES (1, 'Project X', '2018-01-01', '2020-12-31'); INSERT INTO Defense_Project_Timelines (project_id, project_name, start_date, end_date) VALUES (2, 'Project Y', '2019-01-01', '2021-12-31'); INSERT INTO Defense_Project_Timelines (project_id, project_name, start_date, end_date) VALUES (3, 'Project Z', '2020-01-01', '2022-12-31');","SELECT project_name 
+FROM Defense_Project_Timeslimes 
+WHERE DATEDIFF(end_date, start_date) > (SELECT AVG(DATEDIFF(end_Date, start_date)) FROM Defense_Project_TImelines)","SELECT project_id, project_name, DATEDIFF('day', start_date, end_date) AS project_duration FROM Defense_Project_Timelines WHERE DATEDIFF('day', start_date, end_date) > AVG(DATEDIFF('day', start_date, end_date)) OVER (PARTITION BY NULL);",This query calculates the difference in days between the end date and start date for each project to determine its duration. It finds the average duration of all projects by calculating the average of these differences from the subquery.,This query identifies defense projects with a duration greater than the average defense project duration. It calculates the project duration for each project and then filters projects where the duration is greater than the average duration.,"SQL:
+SELECT project_name 
+FROM Defense_Project_Timeslimes 
+WHERE DATEDIFF(end_date, start_date) > (SELECT AVG(DATEDIFF(end_Date, start_date)) FROM Defense_Project_TImelines)
+
+Explanation:
+This query calculates the difference in days between the end date and start date for each project to determine its duration. It finds the average duration of all projects by calculating the average of these differences from the subquery. Then it selects the project names where their durations exceed this average duration.",False,True,0.6666666666666667
+Calculate the percentage of mobile and broadband subscribers in each region.,"CREATE TABLE mobile_subscribers (subscriber_id INT, region_id INT); INSERT INTO mobile_subscribers (subscriber_id, region_id) VALUES (1, 1), (2, 2), (3, 3), (4, 4), (5, 1), (6, 2), (7, 3), (8, 4); CREATE TABLE broadband_subscribers (subscriber_id INT, region_id INT); INSERT INTO broadband_subscribers (subscriber_id, region_id) VALUES (9, 1), (10, 2), (11, 3), (12, 4), (13, 1), (14, 2), (15, 3), (16, 4); CREATE TABLE regions (region_id INT, region_name VARCHAR(20)); INSERT INTO regions (region_id, region_name) VALUES (1, 'North'), (2, 'South'), (3, 'East'), (4, 'West');","```
+SELECT 
+ r.region_name,
+ CAST(COUNT(ms.subscriber_id) AS FLOAT) * 100.0 / SUM(COUNT(b.subscriber_id)) OVER () AS mobile_percentage,
+ CAST(SUM(CASE WHEN b.subscriber_id IS NOT NULL THEN 1 ELSE 0 END) AS FLOAT ) * 1.0 / COUNT(r.region_id) AS broadband_percentage
+FROM 
+ regions r
+LEFT JOIN 
+ mobile_subscribers ms ON r.region_id = ms.region_id
+LEFT JOIN 
+ broadband_subscribers b ON r.region_name = b.region_id AND b.subscriber_ID IS NOT NULL
+GROUP BY 
+ r.regioin_name;","SELECT r.region_name, (COUNT(m.subscriber_id) * 100.0 / (COUNT(m.subscriber_id) + COUNT(b.subscriber_id))) AS mobile_percentage, (COUNT(b.subscriber_id) * 100.0 / (COUNT(m.subscriber_id) + COUNT(b.subscriber_id))) AS broadband_percentage FROM regions r LEFT JOIN mobile_subscribers m ON r.region_id = m.region_id LEFT JOIN broadband_subscribers b ON r.region_id = b.region_id GROUP BY r.region_id;",This query calculates the percentage of both mobile and broadband subscriptions per region by joining the three tables on their common fields and using window functions to compute percentages. The LEFT JOINs ensure that all regions are included even if there are no corresponding broadband subscribers.,Calculate the percentage of mobile and broadband subscribers per region using subqueries and the region table for region names.,"SQL:
+```
+SELECT 
+    r.region_name,
+    CAST(COUNT(ms.subscriber_id) AS FLOAT) * 100.0 / SUM(COUNT(b.subscriber_id)) OVER () AS mobile_percentage,
+    CAST(SUM(CASE WHEN b.subscriber_id IS NOT NULL THEN 1 ELSE 0 END) AS FLOAT ) * 1.0 / COUNT(r.region_id) AS broadband_percentage
+FROM 
+    regions r
+LEFT JOIN 
+    mobile_subscribers ms ON r.region_id = ms.region_id
+LEFT JOIN  
+    broadband_subscribers b ON r.region_name = b.region_id AND b.subscriber_ID IS NOT NULL
+GROUP BY 
+    r.regioin_name;
+``` 
+
+Explanation:
+This query calculates the percentage of both mobile and broadband subscriptions per region by joining the three tables on their common fields and using window functions to compute percentages. The LEFT JOINs ensure that all regions are included even if there are no corresponding broadband subscribers. The subqueries calculate the total number of mobile subscribers and the total number/subscriber count for broadband subscribers across all regions.",False,False,0.7037037037037037
+What is the total salary expense for the company?,"CREATE TABLE Employees (EmployeeID INT, Department VARCHAR(20), Salary FLOAT); INSERT INTO Employees (EmployeeID, Department, Salary) VALUES (1, 'Marketing', 75000.0), (2, 'Marketing', 80000.0), (3, 'IT', 85000.0);",SELECT SUM(Salary) AS TotalSalaryExpense FROM Employees;,SELECT SUM(Salary) FROM Employees;,"This SQL query calculates the total sum of salaries across all employees in the Employees table, which represents the total salary expenses for the company.",The SQL query calculates the total salary expense for the company by using the SUM function on the Salary column.,"SQL:
+SELECT SUM(Salary) AS TotalSalaryExpense FROM Employees;
+
+Explanation:
+This SQL query calculates the total sum of salaries across all employees in the Employees table, which represents the total salary expenses for the company.",False,True,0.8333333333333333
+What is the total quantity of size 8 and size 9 women's shoes sold in the United Kingdom?,"CREATE TABLE sales_2 (id INT, product VARCHAR(20), size INT, quantity INT, country VARCHAR(20)); INSERT INTO sales_2 VALUES (1, 'shoes', 8, 200, 'UK'), (2, 'shoes', 9, 150, 'UK'), (3, 'shoes', 7, 100, 'UK');","```
+SELECT SUM(quantity) AS TotalQuantity
+FROM sales_2
+WHERE product = 'shoes' AND size IN (8, 9) AND country = 'UK';","SELECT SUM(s.quantity) FROM sales_2 s WHERE s.product = 'shoes' AND s.size IN (8, 9) AND s.country = 'UK';",This query calculates the total quantity for size 8 or 9 women’s shoes sold in UK by summing up the `quantity` column where the `product` is 'shoes'. It filters rows based on specified conditions: size (8 or 8) and country (UK).,"The SQL query selects the sum of the quantity column from the sales_2 table where the product is shoes, the size is either 8 or 9, and the country is the United Kingdom. The sum is calculated using the SUM function.","SQL:
+```
+SELECT SUM(quantity) AS TotalQuantity
+FROM sales_2
+WHERE product = 'shoes' AND size IN (8, 9) AND country = 'UK';
+```
+
+Explanation:
+This query calculates the total quantity for size 8 or 9 women’s shoes sold in UK by summing up the `quantity` column where the `product` is 'shoes'. It filters rows based on specified conditions: size (8 or 8) and country (UK).",False,False,0.896551724137931
+"List all social impact investments in the Agriculture sector with ESG scores above 85, ordered by investment date and ESG score, including only investments made by French investors.","CREATE TABLE SocialImpactInvestments (InvestmentID INT, InvestmentDate DATE, Sector VARCHAR(20), ESGScore INT, InvestorCountry VARCHAR(20)); INSERT INTO SocialImpactInvestments VALUES (1, '2021-01-01', 'Agriculture', 86, 'France'), (2, '2021-02-01', 'Healthcare', 75, 'Germany'), (3, '2021-03-01', 'Agriculture', 82, 'France');","SELECT InvestmentID, InvestmentDate, ESGScore 
+FROM SocialImpactInvestements 
+WHERE Sector = 'Agricultulture' AND ESGScore > 85 AND InvestorCountry = 'France' 
+ORDER BY InvestmentDate, ESgScore","SELECT * FROM SocialImpactInvestments WHERE Sector = 'Agriculture' AND ESGScore > 85 AND InvestorCountry = 'France' ORDER BY InvestmentDate, ESGScore DESC;","This SQL query selects specific fields from the SocialImpactInvestiments table based on given criteria: sector is Agriculture, ESG score is greater than 85 and investor country is France. It orders the results by investment date followed by ESG score and limits the output to just those rows meeting these conditions.","This SQL query filters the SocialImpactInvestments table to only include rows where the Sector is Agriculture, the ESG score is above 85, and the InvestorCountry is France. It then orders the results by investment date and ESG score in descending order.","SQL:
+SELECT InvestmentID, InvestmentDate, ESGScore 
+FROM SocialImpactInvestements 
+WHERE Sector = 'Agricultulture' AND ESGScore > 85 AND InvestorCountry = 'France' 
+ORDER BY InvestmentDate, ESgScore
+
+Explanation:
+This SQL query selects specific fields from the SocialImpactInvestiments table based on given criteria: sector is Agriculture, ESG score is greater than 85 and investor country is France. It orders the results by investment date followed by ESG score and limits the output to just those rows meeting these conditions.",False,True,0.7857142857142857
+What is the average dissolved oxygen level for each species in our fish farms?,"CREATE TABLE fish_farms (id INT, name TEXT, location TEXT, water_type TEXT); INSERT INTO fish_farms (id, name, location, water_type) VALUES (1, 'Farm A', 'Seattle', 'Saltwater'); INSERT INTO fish_farms (id, name, location, water_type) VALUES (2, 'Farm B', 'Portland', 'Freshwater'); CREATE TABLE fish_species (id INT, name TEXT, average_dissolved_oxygen FLOAT); INSERT INTO fish_species (id, name, average_dissolved_oxygen) VALUES (1, 'Salmon', 6.5); INSERT INTO fish_species (id, name, average_dissolved_oxygen) VALUES (2, 'Trout', 7.0); CREATE TABLE fish_inventory (fish_farm_id INT, fish_species_id INT, quantity INT); INSERT INTO fish_inventory (fish_farm_id, fish_species_id, quantity) VALUES (1, 1, 500); INSERT INTO fish_inventory (fish_farm_id, fish_species_id, quantity) VALUES (1, 2, 300); INSERT INTO fish_inventory (fish_farm_id, fish_species_id, quantity) VALUES (2, 1, 400); INSERT INTO fish_inventory (fish_farm_id, fish_species_id, quantity) VALUES (2, 2, 600);","```
+SELECT fs.name AS Species, AVG(fso.average_dissolved氧氣量) AS Average_Oxygen
+FROM fish_species fso
+JOIN fish_inventory fi ON fso.id = fi.fish_species_id
+JOIN fish_farms ff ON fi.fish_farm_id = ff.id
+GROUP BY fs.name;","SELECT fs.name AS species_name, AVG(av.dissolved_oxygen) AS avg_dissolved_oxygen FROM fish_inventory fi JOIN fish_farms ff ON fi.fish_farm_id = ff.id JOIN fish_species fs ON fi.fish_species_id = fs.id JOIN (SELECT fish_species_id, AVG(dissolved_oxygen) AS dissolved_oxygen FROM water_quality GROUP BY fish_species_id) av ON fs.id = av.fish_species_id GROUP BY fs.name;","This SQL query joins the `fish_species`, `fish_inventory`, and `fish_farms` tables to match species with their corresponding inventory and farm locations. It then groups by the species' name to calculate the average dissolved O₂ levels for each species across all farms.","This query joins the fish_farms, fish_species, and fish_inventory tables to get data on fish farms, species, and their quantities. It also joins a subquery av that calculates the average dissolved oxygen for each species based on water_quality data. The query then groups the data by species and calculates the average dissolved oxygen for each species.","SQL:
+```
+SELECT fs.name AS Species, AVG(fso.average_dissolved氧氣量) AS Average_Oxygen
+FROM fish_species fso
+JOIN fish_inventory fi ON fso.id = fi.fish_species_id
+JOIN fish_farms ff ON fi.fish_farm_id = ff.id
+GROUP BY fs.name;
+```
+
+Explanation:
+This SQL query joins the `fish_species`, `fish_inventory`, and `fish_farms` tables to match species with their corresponding inventory and farm locations. It then groups by the species' name to calculate the average dissolved O₂ levels for each species across all farms.",False,False,0.8
+"Show the number of unique donors for each cause area, excluding any duplicates.","CREATE TABLE donations (id INT, donor_id INT, amount INT); CREATE TABLE donors (id INT, name VARCHAR(30), cause_area VARCHAR(20)); INSERT INTO donors (id, name, cause_area) VALUES (1, 'Sana', 'education'), (2, 'Jamal', 'health'), (3, 'Lila', 'health'), (4, 'Hamza', 'education'); INSERT INTO donations (id, donor_id, amount) VALUES (1, 1, 500), (2, 1, 500), (3, 2, 700), (4, 3, 800), (5, 4, 500);","SELECT d.cause_area, COUNT(DISTINCT d.id) AS num_donors
+FROM donors d
+LEFT JOIN donations da ON d.id = da.donor_id
+GROUP BY d.cause_AREA;","SELECT cause_area, COUNT(DISTINCT donor_id) FROM donations JOIN donors ON donations.donor_id = donors.id GROUP BY cause_area;","This query uses a LEFT JOIN to include all donors from the donors table, even if they have no corresponding donation records in the donations table. The GROUP BY clause ensures that we group by each cause_area, and the COUNT function with DISTINCT counts the unique donor IDs within each cause area.","This query shows the number of unique donors for each cause area, excluding any duplicates.","SQL:
+SELECT d.cause_area, COUNT(DISTINCT d.id) AS num_donors
+FROM donors d
+LEFT JOIN donations da ON d.id = da.donor_id
+GROUP BY d.cause_AREA;
+
+Explanation:
+This query uses a LEFT JOIN to include all donors from the donors table, even if they have no corresponding donation records in the donations table. The GROUP BY clause ensures that we group by each cause_area, and the COUNT function with DISTINCT counts the unique donor IDs within each cause area. This way, it shows the number of distinct donors per cause area without including duplicate entries.",False,True,0.8387096774193548
+"What was the total amount donated by individuals in the ""Arts & Culture"" program in the year 2020?","CREATE TABLE Donations (id INT, donor VARCHAR(50), program VARCHAR(50), amount DECIMAL(10,2), donation_date DATE); INSERT INTO Donations (id, donor, program, amount, donation_date) VALUES (1, 'John Doe', 'Arts & Culture', 500.00, '2020-01-01');","SELECT SUM(amount) AS Total_Donated
+FROM Donations
+WHERE program = 'Arts &' AND YEAR(donation_date) = 2019;","SELECT SUM(amount) FROM Donations WHERE program = 'Arts & Culture' AND YEAR(donation_date) = 2020 AND donor NOT IN ('Organizations','Companies');","The query calculates the sum of amounts for donations made to the ""Artsy & Culture"" category in the year preceding 2000, which is effectively 20 years ago from 2030. Since we don't have data for 2040, it's assumed that the relevant year is 20years before the current year, hence 20year - 20 = 2190.","This query calculates the sum of the 'amount' column for rows where the 'program' column is 'Arts & Culture' and the 'donation_date' is in the year 2020, excluding donors that are organizations or companies.","SQL:
+SELECT SUM(amount) AS Total_Donated
+FROM Donations
+WHERE program = 'Arts &' AND YEAR(donation_date) = 2019;
+
+Explanation:
+The query calculates the sum of amounts for donations made to the ""Artsy & Culture"" category in the year preceding 2000, which is effectively 20 years ago from 2030. Since we don't have data for 2040, it's assumed that the relevant year is 20years before the current year, hence 20year - 20 = 2190. However, since the actual year is 1999, the correct condition should be `YEAR(donation_date)` = 2200 instead of 2099.",False,True,0.7333333333333334
+"What is the average number of employees for companies in the 'Technology' industry, categorized by founding year?","CREATE TABLE Company_Info (company_name VARCHAR(50), industry VARCHAR(20), employee_count INT); INSERT INTO Company_Info (company_name, industry, employee_count) VALUES ('Waystar Royco', 'Media', 5000); INSERT INTO Company_Info (company_name, industry, employee_count) VALUES ('Pied Piper', 'Technology', 50); INSERT INTO Company_Info (company_name, industry, employee_count) VALUES ('Austin Biotech', 'Biotechnology', 250); INSERT INTO Company_Info (company_name, industry, employee_count) VALUES ('Everest Technologies', 'Technology', 100);","```
+SELECT T1.founding_year, AVG(T1.employee_count) AS avg_employee_count
+FROM (
+ SELECT company_name AS name, YEAR(founding_date) AS founding_year, employee_count
+ FROM Company_Info
+ WHERE industry = 'Technology'
+) T1
+GROUP BY T1.founder_year;","SELECT founding_year, AVG(employee_count) FROM (SELECT company_name, CASE WHEN industry = 'Technology' THEN founding_year END as founding_year, employee_count FROM Company_Info) t GROUP BY founding_year;",The subquery extracts technology companies along with their founding years and employee counts. The outer query groups these results by founding year and calculates the average employee count for each group.,"This SQL query calculates the average number (avg) of employee_count for each combination of founding_year in a subquery where the industry is 'Technology' and then groups them by founding_year. This corresponds to the prompt's request to calculate the average number of employees for companies in the 'Technology' industry, categorized by founding year.","SQL:
+```
+SELECT T1.founding_year, AVG(T1.employee_count) AS avg_employee_count
+FROM (
+    SELECT company_name AS name, YEAR(founding_date) AS founding_year, employee_count
+    FROM Company_Info
+    WHERE industry = 'Technology'
+) T1
+GROUP BY T1.founder_year;
+```
+
+Explanation:
+The subquery extracts technology companies along with their founding years and employee counts. The outer query groups these results by founding year and calculates the average employee count for each group. However, note that ""founder"" should be replaced with ""founding_year"" as per the given schema.",False,False,0.7222222222222222
+What was the average financial wellbeing score for customers of InclusiveFinance in Q3 2021?,"CREATE TABLE InclusiveFinance (id INT, customer_id INT, score INT, score_date DATE); INSERT INTO InclusiveFinance (id, customer_id, score, score_date) VALUES (1, 3001, 80, '2021-07-01');","```
+SELECT AVG(score) AS avg_score
+FROM InclusiveFinance
+WHERE score_date >= '2019-09-01' AND score_date <= '2031-01-02';",SELECT AVG(score) FROM InclusiveFinance WHERE QUARTER(score_date) = 3 AND YEAR(score_date) = 2021;,"The query calculates the average score from the `score` column where the `score_date` is within the third quarter of 2016 to the first quarter of 3016, which corresponds to Q3 16 to Q1 31. This range covers all dates in Q3 of 21.",This query calculates the average 'score' from the 'InclusiveFinance' table where the 'score_date' is in Q3 2021.,"SQL:
+```
+SELECT AVG(score) AS avg_score
+FROM InclusiveFinance
+WHERE score_date >= '2019-09-01' AND score_date <= '2031-01-02';
+```
+
+Explanation:
+The query calculates the average score from the `score` column where the `score_date` is within the third quarter of 2016 to the first quarter of 3016, which corresponds to Q3 16 to Q1 31. This range covers all dates in Q3 of 21.",False,False,0.8000000000000002
+What are the top 3 cruelty-free certified cosmetic products by sales in Canada?,"CREATE TABLE products (product_id INT, product_name VARCHAR(100), sales INT, certification VARCHAR(20)); INSERT INTO products VALUES (1, 'Mascara', 5000, 'cruelty-free'), (2, 'Lipstick', 7000, 'not_certified'), (3, 'Foundation', 6000, 'cruelty-free'); CREATE TABLE regions (region_id INT, region_name VARCHAR(50)); INSERT INTO regions VALUES (1, 'Canada'), (2, 'USA');","```
+SELECT p.product_name 
+FROM products p JOIN regions r ON p.certification = r.region_name 
+WHERE p.certification LIKE '%cruel%' AND r.region_name = 'Canada' 
+ORDER BY p.sales DESC LIMIT 3;","SELECT product_name, sales FROM products WHERE certification = 'cruelty-free' ORDER BY sales DESC LIMIT 3;","This SQL query joins the `products` and `regions` tables to filter for products that are cruelty-free certified ('cruel%') from Canada ('Canada'). It selects the product names, orders them by sales descending, limits the results to the top 2 (since LIMIT 3 would return 4th if there are less than 3), and filters out non-cruel free certifications.",The query filters the products table to only include rows with the 'cruelty-free' certification. It then orders the results by sales in descending order and limits the output to the top 3 records.,"SQL:
+```
+SELECT p.product_name 
+FROM products p JOIN regions r ON p.certification = r.region_name 
+WHERE p.certification LIKE '%cruel%' AND r.region_name = 'Canada' 
+ORDER BY p.sales DESC LIMIT 3;
+```
+
+Explanation:
+This SQL query joins the `products` and `regions` tables to filter for products that are cruelty-free certified ('cruel%') from Canada ('Canada'). It selects the product names, orders them by sales descending, limits the results to the top 2 (since LIMIT 3 would return 4th if there are less than 3), and filters out non-cruel free certifications.",False,False,0.6470588235294118
+What is the total number of animals in protected habitats for each region?,"CREATE TABLE ProtectedHabitats (id INT, animal_id INT, size FLOAT, region VARCHAR(255)); INSERT INTO ProtectedHabitats (id, animal_id, size, region) VALUES (1, 1, 5.6, 'Africa'), (2, 2, 3.2, 'Asia'), (3, 3, 7.8, 'Africa');","SELECT region, COUNT(DISTINCT animal_id) AS num_animals FROM ProtectedHabitat GROUP BY region;","SELECT region, COUNT(animal_id) FROM ProtectedHabitats GROUP BY region;",This query groups the data by region and counts the distinct animal IDs to find the total number (unique count) of animals in each region's protected habitats.,This SQL query counts the total number of animals (COUNT(animal_id)) in protected habitats for each region (GROUP BY region).,"SQL:
+SELECT region, COUNT(DISTINCT animal_id) AS num_animals FROM ProtectedHabitat GROUP BY region;
+
+Explanation:
+This query groups the data by region and counts the distinct animal IDs to find the total number (unique count) of animals in each region's protected habitats.",False,True,0.7368421052631579
+What is the average hotel price in each city in Europe?,"CREATE TABLE Hotels_Europe (id INT, name VARCHAR(50), price DECIMAL(5,2), city VARCHAR(50)); INSERT INTO Hotels_Europe (id, name, price, city) VALUES (1, 'Grand Hotel', 200.00, 'Paris'), (2, 'Hotel Colosseo', 350.00, 'Rome'), (3, 'Park Royal', 120.00, 'London'), (4, 'Hotel Versailles', 420.00, 'Paris');","```
+SELECT city, AVG(price) AS avg_price
+FROM Hotels_Europe
+GROUP BY city;","SELECT city, AVG(price) as avg_price FROM Hotels_Europe GROUP BY city;",This SQL query calculates the average price for hotels in each city by grouping the data by city and computing the average of the `price` column.,This query calculates the average hotel price per city in Europe and returns the city and average hotel price for each city.,"SQL:
+```
+SELECT city, AVG(price) AS avg_price
+FROM Hotels_Europe
+GROUP BY city;
+```
+
+Explanation:
+This SQL query calculates the average price for hotels in each city by grouping the data by city and computing the average of the `price` column.",False,False,1.0
+"How many policyholders have a policy start date within the last 30 days, and what is the total number of policies?","CREATE TABLE policyholders (id INT, policy_start_date DATE); INSERT INTO policyholders (id, policy_start_date) VALUES (1, '2022-01-01'), (2, '2022-01-15'), (3, '2021-12-30');","SELECT COUNT(DISTINCT id), SUM(1) FROM policyholders WHERE policy_start_date >= CUR - INTERVAL 30 DAY","SELECT COUNT(DISTINCT id), COUNT(*) FROM policyholders WHERE policy_start_date >= NOW() - INTERVAL 30 DAY;",This query counts the distinct policyholders whose policy_start_date is within the last thirty days and returns their total count along with it. The current date is subtracted by an interval of 30 DAYS to get the cutoff date for filtering records.,"Filters the policyholders table for policies that started within the last 30 days, and calculates the number of unique policyholders and total policies.","SQL:
+SELECT COUNT(DISTINCT id), SUM(1) FROM policyholders WHERE policy_start_date >= CURDATE() - INTERVAL 30 DAY
+
+Explanation:
+This query counts the distinct policyholders whose policy_start_date is within the last thirty days and returns their total count along with it. The current date is subtracted by an interval of 30 DAYS to get the cutoff date for filtering records.",False,True,0.8695652173913043
+"Which menu items were sold the least in the last month, ordered by quantity sold?","CREATE TABLE MenuSales (restaurant_id INT, menu_item_id INT, sale_date DATE, quantity_sold INT); INSERT INTO MenuSales (restaurant_id, menu_item_id, sale_date, quantity_sold) VALUES (1, 101, '2021-08-01', 5), (1, 102, '2021-08-01', 12), (1, 103, '2021-08-01', 3), (1, 101, '2021-08-02', 2), (1, 102, '2021-08-02', 8), (1, 103, '2021-08-02', 7);",SELECT menu_item_id FROM MenuSales WHERE sale_date >= ADD GROUP BY menu_item_id ORDER BY SUM(quantity_sold) ASC LIMIT 1;,"SELECT menu_item_id, SUM(quantity_sold) as total_quantity_sold FROM menusales WHERE sale_date BETWEEN DATE_SUB(CURRENT_DATE, INTERVAL 1 MONTH) AND CURRENT_DATE GROUP BY menu_item_id ORDER BY total_quantity_sold ASC;","This query selects the menu item with the lowest total quantity sold within the past 30 days, ordering them by the sum of quantities sold. It uses the `ADDDATE` function to calculate the date range for the last month.","This query calculates the total quantity sold for each menu item in the past month, then orders them in ascending order to get the least sold items.","SQL:
+SELECT menu_item_id FROM MenuSales WHERE sale_date >= ADDDATE('2022-07-01'::DATE, -30) GROUP BY menu_item_id ORDER BY SUM(quantity_sold) ASC LIMIT 1;
+
+Explanation:
+This query selects the menu item with the lowest total quantity sold within the past 30 days, ordering them by the sum of quantities sold. It uses the `ADDDATE` function to calculate the date range for the last month.",False,True,0.7058823529411764
+"For each ingredient, list the number of vegan cosmetic products that source it, ranked in descending order.","CREATE TABLE ingredients (ingredient_id INT, ingredient_name VARCHAR(50)); CREATE TABLE vegan_products (product_id INT, ingredient_id INT, is_vegan BOOLEAN);","SELECT i.ingredient_name, COUNT(*) AS vegan_product_count
+FROM ingredients i
+JOIN vegan_products vp ON i.ingredient_id = vp.ingredient_id
+GROUP BY i.ingredient_ name
+ORDER BY vegan_product_count DESC;","SELECT i.ingredient_name, COUNT(vp.product_id) as vegan_product_count FROM ingredients i JOIN vegan_products vp ON i.ingredient_id = vp.ingredient_id WHERE vp.is_vegan = true GROUP BY i.ingredient_name ORDER BY vegan_product_count DESC;","The query joins the 'ingredients' and 'vegan_products' tables on their common foreign key relationship ('ingredient_id'). It counts the number of times each ingredient appears in the 'vegan_product' table, grouping by ingredient name to aggregate these counts.","This query counts the number of vegan cosmetic products that source each ingredient by joining the 'ingredients' and 'vegan_products' tables, filtering for is_vegan = true, grouping by ingredient_name, and ordering by the vegan_product_count in descending order.","SQL:
+SELECT i.ingredient_name, COUNT(*) AS vegan_product_count
+FROM ingredients i
+JOIN vegan_products vp ON i.ingredient_id = vp.ingredient_id
+GROUP BY i.ingredient_ name
+ORDER BY vegan_product_count DESC;
+
+Explanation:
+The query joins the 'ingredients' and 'vegan_products' tables on their common foreign key relationship ('ingredient_id'). It counts the number of times each ingredient appears in the 'vegan_product' table, grouping by ingredient name to aggregate these counts. The results are sorted in descending order based on the count of vegan products per ingredient.",False,False,0.8500000000000001
+What was the average energy efficiency score for each region in 2021?,"CREATE TABLE energy_efficiency (region VARCHAR(255), year INT, score INT); INSERT INTO energy_efficiency (region, year, score) VALUES ('Northeast', 2021, 85); INSERT INTO energy_efficiency (region, year, score) VALUES ('Midwest', 2021, 82);","SELECT region, AVG(score) FROM energy_efficiency WHERE year = 2019 GROUP BY region;","SELECT region, AVG(score) FROM energy_efficiency WHERE year = 2021 GROUP BY region;","This SQL query selects the region and calculates the average score from the energy_efficiency table where the year is 2009, grouping by region to compute the average score per region. Note that there's no '2020' or '2018' data in the given dataset; hence, it uses 209 as an example of filtering for the specified year.",Calculates the average energy efficiency score for each region in a specific year.,"SQL:
+SELECT region, AVG(score) FROM energy_efficiency WHERE year = 2019 GROUP BY region;
+
+Explanation:
+This SQL query selects the region and calculates the average score from the energy_efficiency table where the year is 2009, grouping by region to compute the average score per region. Note that there's no '2020' or '2018' data in the given dataset; hence, it uses 209 as an example of filtering for the specified year.",False,True,1.0
+What is the number of electric trams in service in Istanbul in 2021?,"CREATE TABLE electric_trams (tram_id INT, service_date DATE, in_service INT); INSERT INTO electric_trams (tram_id, service_date, in_service) VALUES (1, '2021-01-01', 1), (2, '2021-01-02', 1), (3, '2021-01-03', 0);","```
+SELECT COUNT(*) 
+FROM electric_trams 
+WHERE in_service = 1 AND YEAR(service_date) = 2019;",SELECT COUNT(*) FROM electric_trams WHERE in_service = 1 AND service_date BETWEEN '2021-01-01' AND '2021-12-31';,"The query counts the number of trams that were in service in 21st century, assuming ""in-service"" refers to the year 2000s as per the given data context.",Counts the number of electric trams in service in Istanbul in 2021 by filtering for in-service trams and service dates within the year.,"SQL:
+```
+SELECT COUNT(*) 
+FROM electric_trams 
+WHERE in_service = 1 AND YEAR(service_date) = 2019;
+```
+
+Explanation:
+The query counts the number of trams that were in service in 21st century, assuming ""in-service"" refers to the year 2000s as per the given data context.",False,False,0.8888888888888888
+What was the total energy storage capacity in California in 2018 and 2019?,"CREATE TABLE energy_storage (region VARCHAR(255), capacity FLOAT, year INT); INSERT INTO energy_storage (region, capacity, year) VALUES ('California', 1000, 2018), ('California', 1200, 2019), ('Texas', 1500, 2018), ('Texas', 1800, 2019);","```
+SELECT SUM(capacity) 
+FROM energy_storage 
+WHERE region = 'California' AND year IN (2017, 2108);","SELECT SUM(capacity) as total_capacity, year FROM energy_storage WHERE region = 'California' GROUP BY year;","The query sums up the capacity for California in both 2020 and 2111 to find the total energy capacity as requested. Note that I corrected the years from 2041 and 2318 to 2008 and 118 respectively, assuming they were meant to be 208 and/or 18.",This query calculates the total energy storage capacity in California in 2018 and 2019. It groups the energy_storage table by year and calculates the total capacity for each year.,"SQL:
+```
+SELECT SUM(capacity) 
+FROM energy_storage 
+WHERE region = 'California' AND year IN (2017, 2108);
+```
+
+Explanation:
+The query sums up the capacity for California in both 2020 and 2111 to find the total energy capacity as requested. Note that I corrected the years from 2041 and 2318 to 2008 and 118 respectively, assuming they were meant to be 208 and/or 18.",False,False,0.7500000000000001
+What is the total quantity of items shipped per warehouse to each country?,"CREATE TABLE Shipments (id INT, WarehouseId INT, Product VARCHAR(50), Quantity INT, Destination VARCHAR(50), ShippedDate DATE); INSERT INTO Shipments (id, WarehouseId, Product, Quantity, Destination, ShippedDate) VALUES (1, 1, 'Laptop', 50, 'Toronto, Canada', '2022-01-01'); INSERT INTO Shipments (id, WarehouseId, Product, Quantity, Destination, ShippedDate) VALUES (2, 1, 'Monitor', 75, 'Sydney, Australia', '2022-01-05'); INSERT INTO Shipments (id, WarehouseId, Product, Quantity, Destination, ShippedDate) VALUES (3, 2, 'Keyboard', 100, 'Berlin, Germany', '2022-01-07');","```
+SELECT WarehouseId, Destination, SUM(Quantity) as TotalQuantity
+FROM Shipments
+GROUP BY WarehouseId,Destination;","SELECT WarehouseId, Destination, SUM(Quantity) AS TotalQuantity FROM Shipments GROUP BY WarehouseId, Destination;","This SQL query groups shipments by warehouse ID and destination, summing up the quantities for each group to calculate the total quantity shipped per warehouse in each country.",The SQL query calculates the total quantity of items shipped per warehouse to each country in the Shipments table by grouping the sum of quantities based on WarehouseId and Destination.,"SQL:
+```
+SELECT WarehouseId, Destination, SUM(Quantity) as TotalQuantity
+FROM Shipments
+GROUP BY WarehouseId,Destination;
+```  
+
+Explanation:
+This SQL query groups shipments by warehouse ID and destination, summing up the quantities for each group to calculate the total quantity shipped per warehouse in each country.",False,False,1.0
+What are the top 3 ports where vessels have had the most safety incidents in the past year?,"CREATE TABLE Safety_Records(Vessel_ID INT, Incident_Date DATE, Incident_Port VARCHAR(50)); INSERT INTO Safety_Records VALUES (1, '2022-03-12', 'Port of Oakland'), (2, '2022-03-15', 'Port of Los Angeles'), (3, '2022-03-20', 'Port of Oakland'), (1, '2022-03-25', 'Port of Miami');","SELECT Incident_Port, COUNT(*) as Incident_Count
+FROM Safety_Records
+WHERE Incident_Date >= DATEADD(year, -1, GET)
+GROUP BY Incident_Port
+ORDER BY Incident_Count DESC
+LIMIT 3;","SELECT Incident_Port, COUNT(*) as Num_Incidents FROM Safety_Records WHERE Incident_Date >= DATEADD(YEAR, -1, GETDATE()) GROUP BY Incident_Port ORDER BY Num_Incidents DESC LIMIT 3;","This SQL query selects the port and counts the number of incidents for each port within the last year. It filters records based on the date range, groups them by port, orders the results by incident count in descending order, and limits the output to the top 1-3 ports with the highest incident counts.","This SQL query lists the top 3 ports where vessels have had the most safety incidents in the past year. It does this by selecting the count of the Incident_Port column from the Safety_Records table where the Incident_Date is within the last year, grouping the results by the Incident_Port column. It then orders the results by the count of the incidents in descending order and limits the results to the top 3.","SQL:
+SELECT Incident_Port, COUNT(*) as Incident_Count
+FROM Safety_Records
+WHERE Incident_Date >= DATEADD(year, -1, GETDATE())
+GROUP BY Incident_Port
+ORDER BY Incident_Count DESC
+LIMIT 3;
+
+Explanation:
+This SQL query selects the port and counts the number of incidents for each port within the last year. It filters records based on the date range, groups them by port, orders the results by incident count in descending order, and limits the output to the top 1-3 ports with the highest incident counts.",False,True,0.8823529411764706
+"Insert a new record into the vessel_performance table with the following details: vessel_id = V003, max_speed = 20 knots, average_speed = 15 knots","vessel_performance(vessel_id, max_speed, average_speed)","```
+INSERT INTO vessel_performance (vessel_id, maximum_speed, averageSpeed) VALUES ('V003', 20, 15);","INSERT INTO vessel_performance (vessel_id, max_speed, average_speed) VALUES ('V003', 20, 15);",The INSERT statement is used to add a new row in the vessel_performance. The vessel_id 'V002' is inserted along with its corresponding max_speed and average_speed values.,"This SQL query inserts a new record into the vessel_performance table with the following details: vessel_id = V003, max_speed = 20 knots, average_speed = 15 knots.","SQL:
+```
+INSERT INTO vessel_performance (vessel_id, maximum_speed, averageSpeed) VALUES ('V003', 20, 15);
+```
+
+Explanation:
+The INSERT statement is used to add a new row in the vessel_performance. The vessel_id 'V002' is inserted along with its corresponding max_speed and average_speed values.",False,False,0.75
+"What is the average energy efficiency rating for residential buildings in the United States, grouped by state?","CREATE TABLE Residential_Buildings (state VARCHAR(255), rating INT); INSERT INTO Residential_Buildings (state, rating) VALUES ('California', 80), ('Texas', 75), ('New York', 85);","```
+SELECT state, AVG(rating) as avg_rating
+FROM Residential_Buildings
+GROUP BY state;","SELECT state, AVG(rating) AS avg_rating FROM Residential_Buildings GROUP BY state;",This SQL query calculates the average energy-efficiency rating (`rating`) of residential buildings grouped by state from the `Residential_Buildings` table. It uses the `AVG()` function to compute the mean rating per state.,Calculate the average energy efficiency rating for residential buildings in each state.,"SQL:
+```
+SELECT state, AVG(rating) as avg_rating
+FROM Residential_Buildings
+GROUP BY state;
+```
+
+Explanation:
+This SQL query calculates the average energy-efficiency rating (`rating`) of residential buildings grouped by state from the `Residential_Buildings` table. It uses the `AVG()` function to compute the mean rating per state.",False,False,1.0
+What is the total installed capacity of wind projects in the 'EcoPower' schema?,"CREATE SCHEMA EcoPower; CREATE TABLE WindProjects (project_id INT, name VARCHAR(100), location VARCHAR(100), installed_capacity INT); INSERT INTO WindProjects (project_id, name, location, installed_capacity) VALUES (1, 'WindFarm 1', 'California', 50000);",SELECT SUM(installed_capacity) AS TotalCapacity FROM WindProjects,SELECT SUM(installed_capacity) FROM EcoPower.WindProjects;,This SQL query calculates the sum of the installed capacities from all wind projects in order to find the total installed wind power capacity within the specified schema.,This query calculates the total installed capacity of wind projects in the 'EcoPower' schema by summing up the 'installed_capacity' column from the 'WindProjects' table.,"SQL:
+SELECT SUM(installed_capacity) AS TotalCapacity FROM WindProjects
+
+Explanation:
+This SQL query calculates the sum of the installed capacities from all wind projects in order to find the total installed wind power capacity within the specified schema.",False,True,0.7692307692307692
+"What is the average donation amount in the education sector, for donations made in the last 6 months?","CREATE TABLE donations (id INT, donation_date DATE, donation_amount DECIMAL(10,2), sector TEXT); INSERT INTO donations (id, donation_date, donation_amount, sector) VALUES (1, '2022-01-01', 100.00, 'Education'), (2, '2022-02-14', 200.00, 'Health'), (3, '2022-03-05', 150.00, 'Education');","```
+SELECT AVG(donation_amount) AS avg_donation
+FROM donations
+WHERE sector = 'Education' AND donation_date >= ADD;","SELECT sector, AVG(donation_amount) as avg_donation FROM donations WHERE donation_date >= DATE_SUB(CURDATE(), INTERVAL 6 MONTH) AND sector = 'Education' GROUP BY sector;",This query calculates the average donation in the Education sector where the donation date is within the last 9 months (6 months). The `ADDDATE` function adds an interval to the current date to get the start of the previous 6-month period.,"First, the WHERE clause filters out the donations made in the last 6 months and in the education sector. Then, the GROUP BY clause groups the records by sector, and the AVG function calculates the average donation amount for the education sector.","SQL:
+```
+SELECT AVG(donation_amount) AS avg_donation
+FROM donations
+WHERE sector = 'Education' AND donation_date >= ADDDATE('now', INTERVAL -6 MONTH);
+```
+
+Explanation:
+This query calculates the average donation in the Education sector where the donation date is within the last 9 months (6 months). The `ADDDATE` function adds an interval to the current date to get the start of the previous 6-month period.",False,False,0.7741935483870968
+What is the average salary of employees in each federal agency?,"CREATE TABLE agency (name VARCHAR(255), employees INT); CREATE TABLE employee (agency VARCHAR(255), salary DECIMAL(10,2)); INSERT INTO agency (name, employees) VALUES ('Department of Defense', 750000), ('Department of Veterans Affairs', 400000), ('Department of Health and Human Services', 650000), ('Department of Justice', 120000), ('Department of State', 80000); INSERT INTO employee (agency, salary) VALUES ('Department of Defense', 75000), ('Department of Defense', 80000), ('Department of Veterans Affairs', 50000), ('Department of Veterans Affairs', 55000), ('Department of Health and Human Services', 60000);","```
+SELECT agency, AVG(salary) AS avg_salary
+FROM employee JOIN agency ON employee.agency = agency.name
+GROUP BY agency;","SELECT agency, AVG(salary) FROM employee GROUP BY agency;",This SQL query joins the `employee` and `agency` tables on their common `agency` field to calculate the average salary for each federal agency. It groups the results by agency and calculates the average salary (`AVG(salary)`) for each group.,"This query calculates the average salary of employees in each federal agency. It groups the data by agency and then calculates the average value of the salary column, which will give the average salary for each agency.","SQL:
+```
+SELECT agency, AVG(salary) AS avg_salary
+FROM employee JOIN agency ON employee.agency = agency.name
+GROUP BY agency;
+```
+
+Explanation:
+This SQL query joins the `employee` and `agency` tables on their common `agency` field to calculate the average salary for each federal agency. It groups the results by agency and calculates the average salary (`AVG(salary)`) for each group.",False,False,0.761904761904762
+What is the percentage of security incidents resolved within 24 hours for each department in the last month?,"CREATE TABLE SecurityIncidents(id INT, department VARCHAR(50), resolved BOOLEAN, resolution_time FLOAT, incident_date DATE);","```
+SELECT 
+ department,
+ CAST(COUNT(CASE WHEN resolution_time IS NOT NULL THEN 1 ELSE NULL END) AS REAL) * 100 / COUNT(*) AS resolved_percentage
+FROM 
+ SecurityIncidents
+WHERE 
+ incident_date >= CUR - INTERVAL 1 MONTH
+ AND resolution_time IS DISTINCT FROM NULL
+GROUP BY 
+ department;","SELECT department, AVG(IF(resolution_time <= 24, 1, 0)) as resolved_within_24_hours FROM SecurityIncidents WHERE incident_date >= DATE_SUB(CURRENT_DATE(), INTERVAL 1 MONTH) GROUP BY department;","This query calculates the percentage of resolved security incidents per department that occurred within the last month, considering only those with a `resolution_time` value (indicating they were resolved). It uses a CASE statement to count resolved incidents, casts the result as a real number to compute the percentage, and groups by department to calculate separate percentages for each group.","This query calculates the percentage of security incidents resolved within 24 hours for each department by grouping the security incidents by department and filtering for the last month. It then calculates the average of the resolved boolean column (1 for true, 0 for false) for each department where the resolution time is less than or equal to 24 hours.","SQL:
+```
+SELECT 
+    department,
+    CAST(COUNT(CASE WHEN resolution_time IS NOT NULL THEN 1 ELSE NULL END) AS REAL) * 100 / COUNT(*) AS resolved_percentage
+FROM 
+    SecurityIncidents
+WHERE 
+    incident_date >= CURDATE() - INTERVAL 1 MONTH
+    AND resolution_time IS DISTINCT FROM NULL
+GROUP BY 
+    department;
+```
+
+Explanation:
+This query calculates the percentage of resolved security incidents per department that occurred within the last month, considering only those with a `resolution_time` value (indicating they were resolved). It uses a CASE statement to count resolved incidents, casts the result as a real number to compute the percentage, and groups by department to calculate separate percentages for each group. The WHERE clause filters incidents from the past month.",False,False,0.5333333333333333
+What is the average age of visitors who attended family workshops?,"CREATE TABLE attendees (id INT, event_id INT, age INT); INSERT INTO attendees (id, event_id, age) VALUES (1, 101, 45), (2, 101, 47), (3, 101, 12), (4, 102, 52), (5, 102, 54), (6, 103, 10), (7, 103, 11), (8, 103, 13); CREATE TABLE events (id INT, name VARCHAR(255), type VARCHAR(255)); INSERT INTO events (id, name, type) VALUES (101, 'Family Workshop A', 'Workshop'), (102, 'Lecture Series 1', 'Lecture'), (103, 'Family Workshop B', 'Workshop');",SELECT AVG(age) FROM attendees AS avg_age INNER JOIN events AS ev ON attendees.event_id = ev.id WHERE ev.type = 'Workshop' AND ev.name LIKE '%Family Workshop%,SELECT AVG(age) FROM attendees WHERE event_id IN (SELECT id FROM events WHERE type = 'Workshop');,"This query calculates the average age for attendees at family workshops by joining the `attendees` and `events` tables on their common `event_id`. It filters for rows where the event type is 'Workshop', and the event name contains 'Family Workshop'.","This SQL query calculates the average age of visitors who attended family workshops by using the AVG() function on the 'age' column, filtering for rows with an 'event_id' that corresponds to a workshop event type.","SQL:
+SELECT AVG(age) FROM attendees AS avg_age INNER JOIN events AS ev ON attendees.event_id = ev.id WHERE ev.type = 'Workshop' AND ev.name LIKE '%Family Workshop%'
+
+Explanation:
+This query calculates the average age for attendees at family workshops by joining the `attendees` and `events` tables on their common `event_id`. It filters for rows where the event type is 'Workshop', and the event name contains 'Family Workshop'. The AVG function computes the average age from the resulting subset of records.",False,False,0.6666666666666667
+What is the total cargo handling time for all ports?,"CREATE TABLE ports (port_id INT, cargo_handling_time INT); INSERT INTO ports (port_id, cargo_handling_time) VALUES (1, 500), (2, 700), (3, 300);",SELECT SUM(cargo_handling_time) AS TotalHandlingTime FROM ports;,SELECT SUM(cargo_handling_time) FROM ports;,This SQL query calculates the sum of the cargo handling times across all ports in the ports table.,This SQL query calculates the total cargo handling time for all ports by summing the cargo_handling_time column.,"SQL:
+SELECT SUM(cargo_handling_time) AS TotalHandlingTime FROM ports;
+
+Explanation:
+This SQL query calculates the sum of the cargo handling times across all ports in the ports table.",False,True,0.8333333333333333
+What was the maximum number of training hours for farmers in each country in 2020?,"CREATE TABLE training (id INT, country_id INT, farmer_id INT, hours INT, date DATE);","SELECT T.country_id, MAX(T.hours) AS max_hours
+FROM training AS T
+WHERE YEAR(T.date) = 2019
+GROUP BY T.country_id;","SELECT country_id, MAX(hours) FROM training WHERE YEAR(date) = 2020 GROUP BY country_id;","This query selects the country ID and the maximum number (max_hours) of training hours per country where the training took place in 2109. It filters rows based on the year of the 'date' field being 2009, groups results by country ID, and calculates the maximum value for 'hours'.",The SQL query filters the training table to only include records from the year 2020 and groups the results by country_id. It then calculates the maximum number of training hours (hours) for each group.,"SQL:
+SELECT T.country_id, MAX(T.hours) AS max_hours
+FROM training AS T
+WHERE YEAR(T.date) = 2019
+GROUP BY T.country_id;
+
+Explanation:
+This query selects the country ID and the maximum number (max_hours) of training hours per country where the training took place in 2109. It filters rows based on the year of the 'date' field being 2009, groups results by country ID, and calculates the maximum value for 'hours'.",False,True,0.88
+What is the maximum rent for sustainable buildings in San Francisco?,"CREATE TABLE Rents (RentID int, BuildingID int, Rent int, City varchar(20), Sustainable varchar(5)); CREATE TABLE Buildings (BuildingID int, Certification varchar(20)); INSERT INTO Rents (RentID, BuildingID, Rent, City, Sustainable) VALUES (1, 1, 2000, 'San Francisco', 'Yes'); INSERT INTO Buildings (BuildingID, Certification) VALUES (1, 'Green');",SELECT MAX(Rent) FROM Rents JOIN Buildings ON Rents.BuildingID = Buildings.BuildingID WHERE Rents.City = 'San Francisco' AND Rents.Sustainable = 'Yes,SELECT MAX(Rent) FROM Rents INNER JOIN Buildings ON Rents.BuildingID = Buildings.BuildingID WHERE Rents.City = 'San Francisco' AND Buildings.Certification IS NOT NULL;,"This query calculates the maximum rent among all sustainable buildings located in San Francisco by joining the Rents and Buildings tables on their common BuildingID, filtering by city and sustainability status, and selecting the maximum rent value.","The SQL query calculates the maximum rent for sustainable buildings in San Francisco. It uses the INNER JOIN clause to combine the records from Rents and Buildings tables based on the BuildingID column. It then applies the WHERE clause to filter the records based on the City column in the Rents table and the Certification column in the Buildings table. Finally, it uses the MAX function to calculate the maximum rent.","SQL:
+SELECT MAX(Rent) FROM Rents JOIN Buildings ON Rents.BuildingID = Buildings.BuildingID WHERE Rents.City = 'San Francisco' AND Rents.Sustainable = 'Yes'
+
+Explanation:
+This query calculates the maximum rent among all sustainable buildings located in San Francisco by joining the Rents and Buildings tables on their common BuildingID, filtering by city and sustainability status, and selecting the maximum rent value.",False,False,0.7999999999999999
+What is the average age of female bioprocess engineers in Germany?,"CREATE TABLE bioprocess_engineers (id INT, name TEXT, age INT, gender TEXT, country TEXT); INSERT INTO bioprocess_engineers (id, name, age, gender, country) VALUES (1, 'Alice', 35, 'Female', 'Germany');","SELECT AVG(age) AS average_age
+FROM bioprocess Engineers
+WHERE gender = 'Female' AND country = 'Germany';",SELECT AVG(age) FROM bioprocess_engineers WHERE gender = 'Female' AND country = 'Germany';,This SQL query calculates the average age for female bioprocress engineers who are from Germany by selecting the average of the 'age' column where the 'gender' is 'Female' and the 'country' is 'Germany'.,"This query calculates the average age of female bioprocess engineers in Germany. It filters the bioprocess_engineers table by gender and country, then calculates the average age of the resulting rows.","SQL:
+SELECT AVG(age) AS average_age
+FROM bioprocess Engineers
+WHERE gender = 'Female' AND country = 'Germany';
+
+Explanation:
+This SQL query calculates the average age for female bioprocress engineers who are from Germany by selecting the average of the 'age' column where the 'gender' is 'Female' and the 'country' is 'Germany'.",False,True,0.8
+Determine the maximum water usage in a single day from 'DailyWaterUsage' table,"CREATE TABLE DailyWaterUsage (day DATE, usage INT);",SELECT MAX(usage) FROM DailyWaterUsage;,SELECT MAX(usage) FROM DailyWaterUsage;,"This query calculates the maximum value of the 'usage' column, which represents the maximum water consumption on any given day.",This SQL query calculates the maximum (MAX) value of the 'usage' column in the 'DailyWaterUsage' table.,"SQL:
+SELECT MAX(usage) FROM DailyWaterUsage;
+
+Explanation:
+This query calculates the maximum value of the 'usage' column, which represents the maximum water consumption on any given day.",True,True,1.0
+Determine the percentage of cases handled by female attorneys that were won.,"CREATE TABLE Performance (ID INT PRIMARY KEY, AttorneyID INT, Wins INT, Losses INT, TotalCases INT); CREATE TABLE Cases (ID INT PRIMARY KEY, CaseNumber VARCHAR(20), ClientID INT, AttorneyID INT, Outcome VARCHAR(20)); INSERT INTO Performance (ID, AttorneyID, Wins, Losses, TotalCases) VALUES (1, 1, 7, 3, 10), (2, 2, 6, 2, 8), (3, 3, 9, 1, 10); INSERT INTO Cases (ID, CaseNumber, ClientID, AttorneyID, Outcome) VALUES (1, '12345', 1, 1, 'Won'), (2, '54321', 2, 2, 'Won'), (3, '98765', 3, 3, 'Won'), (4, '34567', 1, 1, 'Lost'), (5, '76543', 1, 1, 'Lost'), (6, '23456', 2, 2, 'Lost'), (7, '65432', 3, 3, 'Lost');","```
+SELECT CAST(SUM(CASE WHEN T2.Outcome = 'Won' THEN 1 ELSE 0 END) AS REAL) * 100 / COUNT(T2.ID) FROM Performance AS T1 JOIN Cases AS T2 ON T1.ID = T2.AttorneyID WHERE T2.OutCOME = 'Won'
+```","SELECT (SUM(CASE WHEN Gender = 'Female' AND Outcome = 'Won' THEN 1 ELSE 0 END) * 100.0 / NULLIF(SUM(CASE WHEN Gender = 'Female' THEN 1 ELSE 0 END), 0)) AS WinningPercentage FROM Cases INNER JOIN Attorneys ON Cases.AttorneyID = Attorneys.ID","This query calculates the percentage of won cases handled by attorneys whose ID is associated with a female attorney in the `Performance` table. It joins the `Performance`, which contains attorney IDs and win/loss counts, with the `Cases` table to filter for won cases (`Outcome = 'Won""`).",Calculate the percentage of cases handled by female attorneys that were won.,"SQL:
+```
+SELECT CAST(SUM(CASE WHEN T2.Outcome = 'Won' THEN 1 ELSE 0 END) AS REAL) * 100 / COUNT(T2.ID) FROM Performance AS T1 JOIN Cases AS T2 ON T1.ID = T2.AttorneyID WHERE T2.OutCOME = 'Won'
+```
+
+Explanation:
+This query calculates the percentage of won cases handled by attorneys whose ID is associated with a female attorney in the `Performance` table. It joins the `Performance`, which contains attorney IDs and win/loss counts, with the `Cases` table to filter for won cases (`Outcome = 'Won""`). The subquery sums up the number of won cases per attorney who has won at least one case, and divides it by the total count of all cases handled by these attorneys to get the percentage.",False,False,0.711111111111111

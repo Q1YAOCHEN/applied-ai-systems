@@ -1,0 +1,3 @@
+model,exact_match,parse_rate,keyword_f1,n_samples
+base,0.025,0.4,0.8086722936054137,40
+finetuned_qlora,0.1,0.975,0.8202183672657188,40
