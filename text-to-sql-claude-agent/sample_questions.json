@@ -1,0 +1,22 @@
+[
+  {
+    "question": "Which customers spent more than 100 dollars?",
+    "expected_intent": "Return customers whose total completed order amount is greater than 100."
+  },
+  {
+    "question": "What are the top 3 products by revenue?",
+    "expected_intent": "Rank products by total revenue from completed order items."
+  },
+  {
+    "question": "How many completed orders were placed in March 2026?",
+    "expected_intent": "Count completed orders with order_date in March 2026."
+  },
+  {
+    "question": "Show each customer's number of completed orders.",
+    "expected_intent": "Group completed orders by customer."
+  },
+  {
+    "question": "Which products have never been ordered?",
+    "expected_intent": "Find products with no matching order_items rows."
+  }
+]
